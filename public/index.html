@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Web Chat Bot</title>
+  <style>
+    :root {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+    }
+    .app {
+      width: min(860px, 92vw);
+      height: min(700px, 88vh);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .messages {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(2, 6, 23, 0.25);
+    }
+    .bubble {
+      max-width: 80%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: white;
+    }
+    .bot {
+      align-self: flex-start;
+      background: #334155;
+      color: #f8fafc;
+    }
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+    input {
+      font: inherit;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      outline: none;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      background: #22c55e;
+      color: #052e16;
+      cursor: pointer;
+    }
+    .subtle {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      padding: 0 18px 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="header">🤖 AI Web Chat Bot</div>
+    <section id="messages" class="messages"></section>
+    <div class="subtle">Tip: set <code>OPENAI_API_KEY</code> to enable real AI responses.</div>
+    <form id="chatForm" class="composer">
+      <input id="messageInput" placeholder="Type your message..." autocomplete="off" required />
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('messageInput');
+    const messages = document.getElementById('messages');
+
+    function addMessage(text, who) {
+      const div = document.createElement('div');
+      div.className = `bubble ${who}`;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    addMessage('Hi! I am ready. Ask me anything.', 'bot');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+      input.value = '';
+      input.focus();
+      addMessage('Thinking...', 'bot');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+        messages.lastChild.remove();
+
+        if (!response.ok) {
+          addMessage(`Error: ${data.error || 'Request failed'}`, 'bot');
+          return;
+        }
+
+        addMessage(data.reply || 'No response', 'bot');
+      } catch (error) {
+        messages.lastChild.remove();
+        addMessage(`Network error: ${error.message}`, 'bot');
+      }
+    });
+  </script>
+</body>
+</html>

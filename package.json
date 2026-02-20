@@ -1,0 +1,11 @@
+{
+  "name": "ai-web-chat-bot",
+  "version": "1.0.0",
+  "description": "Minimal AI web chat bot with optional OpenAI integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "license": "MIT"
+}
